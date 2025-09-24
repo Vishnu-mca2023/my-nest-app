@@ -1,4 +1,3 @@
-
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
@@ -19,8 +18,12 @@ export class Product {
   @Prop({ required: true })
   price: number;
 
-  @Prop({ required: true, enum: ProductCategory })
-  category: ProductCategory;
+  // Either standard category OR customCategory
+  @Prop({ enum: ProductCategory, required: false })
+  category?: ProductCategory;
+
+  @Prop({ required: false })
+  customCategory?: string;
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);

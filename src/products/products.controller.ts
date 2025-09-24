@@ -1,30 +1,24 @@
-
-import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param } from '@nestjs/common';
 import { ProductsService } from './products.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateProductDto } from './create-product.dto';
-import { Product, ProductCategory } from './product.schema';
+import { Product } from './product.schema';
 
 @Controller('products')
 export class ProductsController {
-  constructor(private productsService: ProductsService) {}
+  constructor(private readonly productsService: ProductsService) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Post()
+  async create(@Body() createProductDto: CreateProductDto): Promise<Product> {
+    return this.productsService.create(createProductDto);
+  }
+
   @Get()
-  async getAll(): Promise<Product[]> {
+  async findAll(): Promise<Product[]> {
     return this.productsService.findAll();
   }
 
-  @UseGuards(JwtAuthGuard)
-  @Post()
-  async create(@Body() productDto: CreateProductDto): Promise<Product> {
-    return this.productsService.create(productDto);
-  }
-
-  // New route: get products by category
-  @UseGuards(JwtAuthGuard)
   @Get('category/:category')
-  async getByCategory(@Param('category') category: ProductCategory): Promise<Product[]> {
+  async findByCategory(@Param('category') category: string): Promise<Product[]> {
     return this.productsService.findByCategory(category);
   }
 }

@@ -1,33 +1,29 @@
+// auth.controller.ts
 import { Controller, Post, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
-
-class AuthDto {
-  username?: string;
-  password?: string;
-}
+import { CreateUserDto } from '../users/create-user.dto';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  // POST /auth/signup
   @Post('signup')
-  async signup(@Body() body: AuthDto) {
-    if (!body || !body.username || !body.password) {
+  async signup(@Body() body: CreateUserDto) {
+    if (!body.username || !body.password) {
       return { message: 'Username and password are required' };
     }
 
     try {
-      return await this.authService.signup(body.username, body.password);
+      // Pass the entire DTO object
+      return await this.authService.signup(body);
     } catch (err) {
       return { message: 'Signup failed', error: err.message };
     }
   }
 
-  // POST /auth/login
   @Post('login')
-  async login(@Body() body: AuthDto) {
-    if (!body || !body.username || !body.password) {
+  async login(@Body() body: CreateUserDto) {
+    if (!body.username || !body.password) {
       return { message: 'Username and password are required' };
     }
 
