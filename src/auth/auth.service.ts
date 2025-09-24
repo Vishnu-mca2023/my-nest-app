@@ -1,8 +1,8 @@
-// src/auth/auth.service.ts
 import { Injectable } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
-import { User } from '../users/user.schema';
+import { UserDocument } from '../users/user.schema';
+import { CreateUserDto } from '../users/create-user.dto';
 
 @Injectable()
 export class AuthService {
@@ -11,30 +11,22 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  // Create a JWT from a User object
-  async generateJwt(user: User): Promise<string> {
+  async signup(createUserDto: CreateUserDto): Promise<{ access_token: string }> {
+    const user: UserDocument = await this.usersService.create(createUserDto);
+    const token = await this.generateJwt(user);
+    return { access_token: token };
+  }
+
+  async login(username: string, password: string): Promise<{ access_token: string }> {
+    const user: UserDocument | null = await this.usersService.validateUser(username, password);
+    if (!user) throw new Error('Invalid credentials');
+
+    const token = await this.generateJwt(user);
+    return { access_token: token };
+  }
+
+  async generateJwt(user: UserDocument): Promise<string> {
     const payload = { username: user.username, sub: user._id };
     return this.jwtService.signAsync(payload);
-  }
-
-  // Signup method
-  async signup(username: string, password: string): Promise<{ access_token: string }> {
-    const existingUser = await this.usersService.findByUsername(username);
-    if (existingUser) {
-      throw new Error('Username already exists');
-    }
-
-    const user = await this.usersService.create(username, password);
-    const token = await this.generateJwt(user); // Use the new method
-    return { access_token: token };
-  }
-
-  // Login method
-  async login(username: string, password: string): Promise<{ access_token: string } | null> {
-    const user = await this.usersService.validateUser(username, password);
-    if (!user) return null;
-
-    const token = await this.generateJwt(user); // Use the new method
-    return { access_token: token };
   }
 }

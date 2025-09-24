@@ -1,52 +1,39 @@
-// src/users/users.controller.ts
 import { Controller, Post, Body, Get, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { User } from './user.schema';
 import { AuthService } from '../auth/auth.service';
-import { LoginDto } from '../auth/login.dto'; // We'll create this DTO
+import { CreateUserDto } from './create-user.dto';
+import { LoginDto } from '../auth/login.dto';
+import { User } from './user.schema';
 
 @Controller('users')
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
-    private readonly authService: AuthService, // for login JWT
+    private readonly authService: AuthService,
   ) {}
 
-  // Signup endpoint
   @Post('signup')
-  async signup(
-    @Body('username') username: string,
-    @Body('password') password: string,
-  ): Promise<{ message: string; user: Partial<User> }> {
-    if (!username || !password) {
-      throw new UnauthorizedException('Username and password are required');
+  async signup(@Body() createUserDto: CreateUserDto) {
+    try {
+      return await this.authService.signup(createUserDto);
+    } catch (err) {
+      throw new UnauthorizedException(err.message);
     }
-
-    const user = await this.usersService.create(username, password);
-
-    return {
-      message: 'User created successfully',
-      user: { id: user._id, username: user.username },
-    };
   }
 
-  // Login endpoint
   @Post('login')
-  async login(@Body() body: LoginDto): Promise<{ access_token: string }> {
-    const { username, password } = body;
-    const user = await this.usersService.validateUser(username, password);
-
-    if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+  async login(@Body() loginDto: LoginDto) {
+    const { username, password } = loginDto;
+    try {
+      return await this.authService.login(username, password);
+    } catch (err) {
+      throw new UnauthorizedException(err.message);
     }
-
-    const token = await this.authService.generateJwt(user); // AuthService returns JWT
-    return { access_token: token };
   }
 
-  // Optional: Get all users (without passwords)
+  // Optional: get all users (without password)
   @Get()
-  async findAll(): Promise<Partial<User>[]> {
+  async findAll() {
     const users = await this.usersService['userModel']
       .find()
       .select('-password');
