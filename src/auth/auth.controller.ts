@@ -10,7 +10,7 @@ export class AuthController {
   @Post('signup')
   async signup(@Body() body: CreateUserDto) {
     if (!body.username || !body.password) {
-      return { message: 'Username and password are required' };
+      return { message: 'Username and password  required' };
     }
 
     try {

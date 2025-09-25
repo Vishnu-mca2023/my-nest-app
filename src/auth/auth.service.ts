@@ -19,7 +19,7 @@ export class AuthService {
 
   async login(username: string, password: string): Promise<{ access_token: string }> {
     const user: UserDocument | null = await this.usersService.validateUser(username, password);
-    if (!user) throw new Error('Invalid credentials');
+    if (!user) throw new Error('Invalid credentias');
 
     const token = await this.generateJwt(user);
     return { access_token: token };
