@@ -1,5 +1,4 @@
-import { IsString, IsNumber, IsEnum } from 'class-validator';
-import { ProductCategory } from './product.schema';
+import { IsString, IsNumber, Min } from 'class-validator';
 
 export class CreateProductDto {
   @IsString()
@@ -8,6 +7,7 @@ export class CreateProductDto {
   @IsNumber()
   price: number;
 
-  @IsEnum(ProductCategory)
-  category: ProductCategory;
+  @IsString()
+  category: string; // free string, must match category.name in DB
 }
+
